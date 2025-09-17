@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>クラス共有時間割システム</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+        body { font-family: 'Noto Sans JP', sans-serif; }
+        
+        /* 季節の装飾アニメーション */
+        .seasonal-decoration {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+        
+        /* 桜の花びら（4月・3月） */
+        .sakura {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(ellipse at center, #ffb7c5 0%, #ff91a4 50%, #ff6b8a 100%);
+            border-radius: 80% 15% 55% 15% / 15% 55% 15% 80%;
+            animation: sakuraFall 10s linear infinite;
+            opacity: 0.8;
+        }
+        
+        @keyframes sakuraFall {
+            0% {
+                transform: translateY(-30px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(120px) rotate(180deg);
+                opacity: 0;
+            }
+        }
+        
+        /* こいのぼり（5月） */
+        .koinobori {
+            position: absolute;
+            width: 40px;
+            height: 20px;
+            background: linear-gradient(90deg, #ff6b6b 0%, #4ecdc4 50%, #45b7d1 100%);
+            border-radius: 0 10px 10px 0;
+            animation: koinoboriSwim 8s ease-in-out infinite;
+            opacity: 0.8;
+        }
+        
+        .koinobori::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-right: 8px solid #ff6b6b;
+        }
+        
+        @keyframes koinoboriSwim {
+            0%, 100% {
+                transform: translateX(-20px) translateY(0px);
+            }
+            50% {
+                transform: translateX(20px) translateY(-10px);
+            }
+        }
+        
+        /* あじさいと雨（6月） */
+        .hydrangea {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #9b59b6 30%, #3498db 70%);
+            border-radius: 50%;
+            animation: hydrangeaFloat 6s ease-in-out infinite;
+            opacity: 0.7;
+        }
+        
+        .rain-drop {
+            position: absolute;
+            width: 2px;
+            height: 15px;
+            background: linear-gradient(to bottom, transparent 0%, #3498db 50%, #2980b9 100%);
+            border-radius: 1px;
+            animation: rainFall 3s linear infinite;
+            opacity: 0.6;
+        }
+        
+        @keyframes hydrangeaFloat {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+        
+        @keyframes rainFall {
+            0% {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(120px);
+                opacity: 0;
+            }
+        }
+        
+        /* ひまわり（7月） */
+        .sunflower {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle, #8b4513 20%, #ffd700 40%, #ffb347 100%);
+            border-radius: 50%;
+            animation: sunflowerSway 4s ease-in-out infinite;
+            opacity: 0.8;
+        }
+        
+        .sunflower::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: conic-gradient(from 0deg, #ffd700, #ffb347, #ffd700, #ffb347, #ffd700, #ffb347, #ffd700, #ffb347);
+            border-radius: 50%;
+            z-index: -1;
+        }
+        
+        @keyframes sunflowerSway {
+            0%, 100% {
+                transform: rotate(-5deg);
+            }
+            50% {
+                transform: rotate(5deg);
+            }
+        }
+        
+        /* 流れ星（7月7日） */
+        .shooting-star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #ffd700;
+            border-radius: 50%;
+            animation: starShoot 4s linear infinite;
+            opacity: 0.9;
+        }
+        
+        .shooting-star::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -20px;
+            width: 20px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, #ffd700 100%);
+        }
+        
+        @keyframes starShoot {
+            0% {
+                transform: translateX(-50px) translateY(-30px);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.9;
+            }
+            80% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateX(150px) translateY(80px);
+                opacity: 0;
+            }
+        }
+        
+        /* 花火（8月） */
+        .firework {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            animation: fireworkExplode 3s ease-out infinite;
+        }
+        
+        @keyframes fireworkExplode {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(3);
+                opacity: 0.8;
+                box-shadow: 0 0 20px #ff6b6b, 10px 0 20px #4ecdc4, -10px 0 20px #ffd700, 0 10px 20px #9b59b6, 0 -10px 20px #e74c3c;
+            }
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+        
+        /* 紅葉の葉（9月） */
+        .autumn-leaf {
+            position: absolute;
+            width: 24px;
+            height: 26px;
+            background: linear-gradient(135deg, #8b4513 0%, #d2691e 20%, #ff6347 40%, #ff8c00 70%, #ffd700 100%);
+            clip-path: polygon(
+                50% 0%, 65% 15%, 85% 10%, 95% 30%, 80% 45%, 90% 60%, 70% 75%, 55% 65%, 50% 85%, 45% 65%, 30% 75%, 10% 60%, 20% 45%, 5% 30%, 15% 10%, 35% 15%
+            );
+            animation: autumnFall 8s linear infinite;
+            opacity: 0.8;
+        }
+        
+        @keyframes autumnFall {
+            0% {
+                transform: translateY(-30px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(120px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 月（10月） */
+        .moon {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle at 30% 30%, #fff 0%, #f0f0f0 100%);
+            border-radius: 50%;
+            animation: moonGlow 4s ease-in-out infinite;
+            opacity: 0.9;
+            top: 20px;
+            right: 30px;
+        }
+        
+        @keyframes moonGlow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(255, 255, 255, 0.8);
+            }
+        }
+        
+        /* ハロウィンかぼちゃ（10月31日） */
+        .pumpkin {
+            position: absolute;
+            width: 20px;
+            height: 18px;
+            background: #ff8c00;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: pumpkinFall 6s linear infinite;
+            opacity: 0.8;
+        }
+        
+        .pumpkin::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: #228b22;
+            border-radius: 2px;
+        }
+        
+        @keyframes pumpkinFall {
+            0% {
+                transform: translateY(-30px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(120px) rotate(180deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 柿（11月） */
+        .persimmon {
+            position: absolute;
+            width: 16px;
+            height: 20px;
+            background: linear-gradient(135deg, #ff6347 0%, #ff8c00 100%);
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            animation: persimmonFall 7s linear infinite;
+            opacity: 0.8;
+        }
+        
+        .persimmon::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 3px;
+            background: #228b22;
+            border-radius: 50%;
+        }
+        
+        @keyframes persimmonFall {
+            0% {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(120px);
+                opacity: 0;
+            }
+        }
+        
+        /* 雪（12月） */
+        .snowflake {
+            position: absolute;
+            color: #87ceeb;
+            font-size: 18px;
+            animation: snowFall 12s linear infinite;
+            opacity: 0.6;
+        }
+        
+        @keyframes snowFall {
+            0% {
+                transform: translateY(-30px) translateX(0px);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(120px) translateX(20px);
+                opacity: 0;
+            }
+        }
+        
+        /* プレゼント（12月24-25日） */
+        .present {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(45deg, #e74c3c 25%, #c0392b 25%, #c0392b 50%, #e74c3c 50%, #e74c3c 75%, #c0392b 75%);
+            animation: presentFall 8s linear infinite;
+            opacity: 0.8;
+        }
+        
+        .present::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 4px;
+            background: #ffd700;
+        }
+        
+        .present::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 20px;
+            background: #ffd700;
+        }
+        
+        @keyframes presentFall {
+            0% {
+                transform: translateY(-30px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(120px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 餅（1月1日） */
+        .mochi {
+            position: absolute;
+            width: 20px;
+            height: 16px;
+            background: #fff;
+            border-radius: 50%;
+            animation: mochiFall 6s linear infinite;
+            opacity: 0.9;
+            border: 2px solid #f0f0f0;
+        }
+        
+        @keyframes mochiFall {
+            0% {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.9;
+            }
+            90% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(120px);
+                opacity: 0;
+            }
+        }
+        
+        /* お金（1月2日以降） */
+        .coin-100 {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: radial-gradient(circle, #c0c0c0 0%, #a0a0a0 100%);
+            border-radius: 50%;
+            animation: coinFall 5s linear infinite;
+            opacity: 0.8;
+        }
+        
+        .coin-500 {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #ffd700 0%, #daa520 100%);
+            border-radius: 50%;
+            animation: coinFall 5s linear infinite;
+            opacity: 0.8;
+        }
+        
+        .coin-5 {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle, #cd7f32 0%, #8b4513 100%);
+            border-radius: 50%;
+            animation: coinFall 5s linear infinite;
+            opacity: 0.8;
+        }
+        
+        @keyframes coinFall {
+            0% {
+                transform: translateY(-30px) rotateY(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(120px) rotateY(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 梅の花（2月） */
+        .plum-blossom {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: radial-gradient(circle, #ffb6c1 0%, #ff69b4 100%);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: plumFall 9s linear infinite;
+            opacity: 0.8;
+        }
+        
+        @keyframes plumFall {
+            0% {
+                transform: translateY(-30px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(120px) rotate(180deg);
+                opacity: 0;
+            }
+        }
+        
+        /* ハート（バレンタイン・ホワイトデー） */
+        .heart {
+            position: absolute;
+            width: 16px;
+            height: 14px;
+            animation: heartFall 7s linear infinite;
+            opacity: 0.8;
+        }
+        
+        .heart::before,
+        .heart::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 12px;
+            border-radius: 8px 8px 0 0;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+        
+        .heart::after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+        
+        .heart-red::before,
+        .heart-red::after {
+            background: #e74c3c;
+        }
+        
+        .heart-blue::before,
+        .heart-blue::after {
+            background: #3498db;
+        }
+        
+        @keyframes heartFall {
+            0% {
+                transform: translateY(-30px) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateY(60px) scale(1.2);
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(120px) scale(1);
+                opacity: 0;
+            }
+        }
+        
+        /* チョコレート */
+        .chocolate {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #8b4513;
+            border-radius: 2px;
+            animation: chocolateFall 6s linear infinite;
+            opacity: 0.8;
+        }
+        
+        .white-chocolate {
+            background: #f5f5dc;
+        }
+        
+        @keyframes chocolateFall {
+            0% {
+                transform: translateY(-30px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(120px) rotate(180deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 豆（節分） */
+        .bean {
+            position: absolute;
+            width: 8px;
+            height: 12px;
+            background: #daa520;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: beanFly 4s ease-out infinite;
+            opacity: 0.8;
+        }
+        
+        @keyframes beanFly {
+            0% {
+                transform: translateX(-20px) translateY(60px) rotate(0deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.8;
+            }
+            80% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateX(120px) translateY(-20px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 桜餅（3月） */
+        .sakura-mochi {
+            position: absolute;
+            width: 18px;
+            height: 14px;
+            background: linear-gradient(135deg, #ffb6c1 0%, #ff69b4 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: mochiFloat 8s ease-in-out infinite;
+            opacity: 0.8;
+        }
+        
+        .sakura-mochi::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: 2px;
+            background: rgba(34, 139, 34, 0.6);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            z-index: -1;
+        }
+        
+        @keyframes mochiFloat {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(10deg);
+            }
+        }
+
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- ヘッダー -->
+    <header class="bg-white shadow-lg border-b-4 border-indigo-500">
+        <div class="container mx-auto px-2 sm:px-4 py-3 sm:py-4">
+            <div class="flex flex-col sm:flex-row justify-between items-center space-y-3 sm:space-y-0">
+                <h1 class="text-lg sm:text-2xl font-bold text-indigo-800">📚 クラス共有時間割</h1>
+
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
+        <!-- 日付表示と編集ボタン -->
+        <div class="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-4 sm:mb-8 relative overflow-hidden">
+            <!-- 季節の装飾アニメーション -->
+            <div id="seasonalDecoration" class="seasonal-decoration"></div>
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-3 sm:space-y-0 relative z-10">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-gray-800" id="currentDate"></h2>
+                    <p class="text-sm sm:text-base text-gray-600">今日の時間割</p>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="toggleEditMode()" id="editBtn" class="bg-orange-500 hover:bg-orange-600 text-white px-4 sm:px-6 py-2 rounded-lg transition-colors text-sm sm:text-base">
+                        ✏️ 編集モード
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 時間割表 -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="bg-indigo-600 text-white p-3 sm:p-4">
+                <h3 class="text-base sm:text-lg font-semibold">📅 今日の授業</h3>
+            </div>
+            
+            <div class="p-3 sm:p-6">
+                <div id="timetable" class="space-y-3 sm:space-y-4">
+                    <!-- 時間割項目がここに動的に生成されます -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    <!-- メモ編集モーダル -->
+    <div id="memoModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg">
+                <div class="bg-blue-500 text-white p-4 rounded-t-xl">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg font-semibold" id="memoTitle">📝 メモ編集</h3>
+                        <button onclick="hideMemo()" class="text-white hover:text-gray-200">✕</button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <textarea id="memoContent" class="w-full p-3 border rounded-lg resize-none" rows="6" placeholder="メモを入力してください..."></textarea>
+                    <div class="flex justify-end space-x-2 mt-4">
+                        <button onclick="hideMemo()" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors">キャンセル</button>
+                        <button onclick="saveMemo()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg transition-colors">保存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let editMode = false;
+        let currentMemoIndex = -1;
+        
+        // 初期時間割データ
+        let timetableData = [
+            { time: '1時間目 (8:50-9:40)', subject: '国語', memo: '漢字テストあり', hasTest: true },
+            { time: '2時間目 (9:50-10:40)', subject: '数学', memo: '教科書P.45-50', hasTest: false },
+            { time: '3時間目 (10:50-11:40)', subject: '英語', memo: '単語テスト準備', hasTest: true },
+            { time: '4時間目 (11:50-12:40)', subject: '理科', memo: '実験レポート提出', hasTest: false },
+            { time: '5時間目 (13:30-14:20)', subject: '社会', memo: '', hasTest: false },
+            { time: '6時間目 (14:30-15:20)', subject: '体育', memo: '体操服持参', hasTest: false }
+        ];
+
+        // 現在の日付を表示
+        function updateCurrentDate() {
+            const now = new Date();
+            const days = ['日', '月', '火', '水', '木', '金', '土'];
+            const dayName = days[now.getDay()];
+            const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 (${dayName})`;
+            document.getElementById('currentDate').textContent = dateStr;
+        }
+
+        // 時間割を表示
+        function renderTimetable() {
+            const timetableDiv = document.getElementById('timetable');
+            timetableDiv.innerHTML = '';
+
+            timetableData.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 sm:p-4 border rounded-lg hover:bg-gray-50 transition-colors space-y-2 sm:space-y-0';
+                
+                div.innerHTML = `
+                    <div class="flex flex-col lg:flex-row lg:items-start space-y-3 lg:space-y-0 lg:space-x-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 flex-1">
+                            <div class="text-xs sm:text-sm text-gray-600 font-medium w-full sm:w-20">${index + 1}時間目</div>
+                            <div class="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-2 flex-1">
+                                <div class="flex items-center space-x-2">
+                                    ${editMode ? 
+                                        `<input type="text" value="${item.subject}" class="font-semibold text-gray-800 border rounded px-2 py-1 text-sm sm:text-base w-full sm:w-auto" onchange="updateSubject(${index}, this.value)">` :
+                                        `<span class="font-semibold text-gray-800 text-sm sm:text-base">${item.subject}</span>`
+                                    }
+                                    ${item.hasTest ? '<span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">📝 テスト</span>' : ''}
+                                </div>
+                                ${editMode ? 
+                                    `<button onclick="toggleTest(${index})" class="text-xs px-2 py-1 rounded ${item.hasTest ? 'bg-red-500 text-white' : 'bg-gray-200 text-gray-700'} hover:opacity-80 transition-opacity self-start sm:self-auto">テスト</button>` :
+                                    ''
+                                }
+                            </div>
+                            ${editMode ? 
+                                `<div class="flex items-center space-x-2 mt-2 sm:mt-0">
+                                    <button onclick="showMemo(${index})" class="bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-3 py-1 rounded text-xs sm:text-sm transition-colors whitespace-nowrap">
+                                        📝 編集
+                                    </button>
+                                </div>` : ''
+                            }
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-3 border-l-4 border-blue-400 lg:w-80 lg:flex-shrink-0">
+                            <div class="flex items-start space-x-2">
+                                <span class="text-blue-600 text-sm">📝</span>
+                                <div class="flex-1">
+                                    <span class="text-xs text-gray-500 font-medium">メモ:</span>
+                                    <p class="text-sm text-gray-700 mt-1">${item.memo || 'メモなし'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                timetableDiv.appendChild(div);
+            });
+        }
+
+        // 編集モードの切り替え
+        function toggleEditMode() {
+            editMode = !editMode;
+            const btn = document.getElementById('editBtn');
+            if (editMode) {
+                btn.textContent = '✅ 編集完了';
+                btn.className = 'bg-green-500 hover:bg-green-600 text-white px-4 sm:px-6 py-2 rounded-lg transition-colors text-sm sm:text-base';
+            } else {
+                btn.textContent = '✏️ 編集モード';
+                btn.className = 'bg-orange-500 hover:bg-orange-600 text-white px-4 sm:px-6 py-2 rounded-lg transition-colors text-sm sm:text-base';
+            }
+            renderTimetable();
+        }
+
+        // 科目名を更新
+        function updateSubject(index, newSubject) {
+            timetableData[index].subject = newSubject;
+        }
+
+        // テストマークの切り替え
+        function toggleTest(index) {
+            timetableData[index].hasTest = !timetableData[index].hasTest;
+            renderTimetable();
+        }
+
+        // メモ表示
+        function showMemo(index) {
+            if (!editMode) return; // 編集モードでない場合は何もしない
+            currentMemoIndex = index;
+            const item = timetableData[index];
+            document.getElementById('memoTitle').textContent = `📝 ${item.subject} - メモ編集`;
+            document.getElementById('memoContent').value = item.memo;
+            document.getElementById('memoModal').classList.remove('hidden');
+        }
+
+        // メモを隠す
+        function hideMemo() {
+            document.getElementById('memoModal').classList.add('hidden');
+        }
+
+        // メモを保存
+        function saveMemo() {
+            if (currentMemoIndex >= 0) {
+                const content = document.getElementById('memoContent').value;
+                timetableData[currentMemoIndex].memo = content;
+                renderTimetable();
+                hideMemo();
+            }
+        }
+
+
+
+        // 季節の装飾を設定
+        function createSeasonalDecoration() {
+            const now = new Date();
+            const month = now.getMonth() + 1; // 1-12
+            const date = now.getDate();
+            const decorationDiv = document.getElementById('seasonalDecoration');
+            decorationDiv.innerHTML = '';
+            
+            let elements = [];
+
+            // 特別な日の判定
+            if (month === 7 && date === 7) {
+                // 7月7日 - 七夕（流れ星）
+                elements = [{ class: 'shooting-star', count: 5 }];
+            } else if (month === 10 && date === 31) {
+                // 10月31日 - ハロウィン（かぼちゃ）
+                elements = [{ class: 'pumpkin', count: 8 }];
+            } else if (month === 12 && (date === 24 || date === 25)) {
+                // 12月24-25日 - クリスマス（プレゼント）
+                elements = [{ class: 'present', count: 6 }];
+            } else if (month === 1 && date === 1) {
+                // 1月1日 - お正月（餅）
+                elements = [{ class: 'mochi', count: 8 }];
+            } else if (month === 2 && date === 14) {
+                // 2月14日 - バレンタイン（赤いハートとチョコ）
+                elements = [
+                    { class: 'heart heart-red', count: 4 },
+                    { class: 'chocolate', count: 4 }
+                ];
+            } else if (month === 2 && date === 2) {
+                // 2月2日 - 節分（豆）
+                elements = [{ class: 'bean', count: 10 }];
+            } else if (month === 3 && date === 14) {
+                // 3月14日 - ホワイトデー（青いハートとホワイトチョコ）
+                elements = [
+                    { class: 'heart heart-blue', count: 4 },
+                    { class: 'chocolate white-chocolate', count: 4 }
+                ];
+            } else {
+                // 通常の月別装飾
+                switch(month) {
+                    case 4: // 4月 - 桜
+                        elements = [{ class: 'sakura', count: 8 }];
+                        break;
+                    case 5: // 5月 - こいのぼり
+                        elements = [{ class: 'koinobori', count: 3 }];
+                        break;
+                    case 6: // 6月 - あじさいと雨
+                        elements = [
+                            { class: 'hydrangea', count: 4 },
+                            { class: 'rain-drop', count: 12 }
+                        ];
+                        break;
+                    case 7: // 7月 - ひまわり
+                        elements = [{ class: 'sunflower', count: 5 }];
+                        break;
+                    case 8: // 8月 - 花火
+                        elements = [{ class: 'firework', count: 6 }];
+                        break;
+                    case 9: // 9月 - 紅葉
+                        elements = [{ class: 'autumn-leaf', count: 10 }];
+                        break;
+                    case 10: // 10月 - 月
+                        elements = [{ class: 'moon', count: 1, fixed: true }];
+                        break;
+                    case 11: // 11月 - 柿
+                        elements = [{ class: 'persimmon', count: 8 }];
+                        break;
+                    case 12: // 12月 - 雪
+                        elements = [{ class: 'snowflake', count: 8, content: '❄' }];
+                        break;
+                    case 1: // 1月2日以降 - お年玉
+                        elements = [
+                            { class: 'coin-100', count: 3 },
+                            { class: 'coin-500', count: 2 },
+                            { class: 'coin-5', count: 3 }
+                        ];
+                        break;
+                    case 2: // 2月 - 梅の花
+                        elements = [{ class: 'plum-blossom', count: 8 }];
+                        break;
+                    case 3: // 3月 - 桜餅
+                        elements = [{ class: 'sakura-mochi', count: 6 }];
+                        break;
+                }
+            }
+
+            // 要素を生成
+            elements.forEach(elementType => {
+                for (let i = 0; i < elementType.count; i++) {
+                    const element = document.createElement('div');
+                    element.className = elementType.class;
+                    
+                    // 固定位置でない場合はランダム配置
+                    if (!elementType.fixed) {
+                        element.style.left = Math.random() * 90 + '%';
+                        element.style.animationDelay = Math.random() * 4 + 's';
+                    }
+                    
+                    // 文字コンテンツがある場合
+                    if (elementType.content) {
+                        element.textContent = elementType.content;
+                    }
+                    
+                    decorationDiv.appendChild(element);
+                }
+            });
+        }
+
+        // 初期化
+        updateCurrentDate();
+        renderTimetable();
+        createSeasonalDecoration();
+
+        // 日付を毎分更新
+        setInterval(updateCurrentDate, 60000);
+        
+        // 季節装飾を毎時更新（月が変わった時のため）
+        setInterval(createSeasonalDecoration, 3600000);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97dd40518637fc9a',t:'MTc1NzY1NzUyNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
